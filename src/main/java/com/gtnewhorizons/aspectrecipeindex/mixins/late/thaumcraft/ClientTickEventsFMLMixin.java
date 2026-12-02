@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.gtnewhorizons.aspectrecipeindex.nei.ItemsContainingAspectHandler;
+import com.gtnewhorizons.aspectrecipeindex.util.ARIConfig;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.guihook.GuiContainerManager;
@@ -54,7 +55,8 @@ public class ClientTickEventsFMLMixin {
         final int hash = ScanManager.generateItemHash(stack.getItem(), stack.getItemDamage());
         final List<String> list = Thaumcraft.proxy.getScannedObjects().get(player.getCommandSenderName());
 
-        if (list != null && (list.contains("@" + hash) || list.contains("#" + hash))) {
+        if (ARIConfig.showUnscannedItems
+                || (list != null && (list.contains("@" + hash) || list.contains("#" + hash)))) {
             aspectRecipeIndex$renderAspects(gui, player, stack);
             ci.cancel();
         }
