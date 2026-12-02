@@ -221,7 +221,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
     private List<ItemStack> findAllRegisteredItemStacks(Aspect aspect) {
         ArrayList<ItemStack> stacks = new ArrayList<>();
 
-        //noinspection rawtypes
+        // noinspection rawtypes
         for (Map.Entry<List, AspectList> entry : ThaumcraftApi.objectTags.entrySet()) {
             int amount = Math.min(entry.getValue().getAmount(aspect), 64);
             if (amount <= 0) continue;
