@@ -175,7 +175,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
             ticks = -1;
         }
 
-        if (ticks % 200 == 0 && !arecipes.isEmpty() && arecipes.get(0) instanceof AspectCachedRecipe first) {
+        if (ticks % 200 == 0 && !arecipes.isEmpty() && arecipes.getFirst() instanceof AspectCachedRecipe first) {
             final List<ItemStack> fullList = findContainingItemStacks(first.aspect);
             first.initStackList(fullList);
         }
@@ -205,7 +205,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
                     if (tags.size() <= 0) continue;
 
                     ItemStack is2 = is.copy();
-                    is2.stackSize = tags.getAmount(aspect);
+                    is2.stackSize = Math.min(tags.getAmount(aspect), 64); // Aspects are hard coded at 64 max per item
                     if (is2.stackSize <= 0) continue;
 
                     stacks.add(is2);
@@ -221,8 +221,9 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
     private List<ItemStack> findAllRegisteredItemStacks(Aspect aspect) {
         ArrayList<ItemStack> stacks = new ArrayList<>();
 
+        //noinspection rawtypes
         for (Map.Entry<List, AspectList> entry : ThaumcraftApi.objectTags.entrySet()) {
-            int amount = entry.getValue().getAmount(aspect);
+            int amount = Math.min(entry.getValue().getAmount(aspect), 64);
             if (amount <= 0) continue;
 
             List<?> key = entry.getKey();
