@@ -5,4 +5,6 @@ aspectrecipeindex.loot_bag.title=神秘时代战利品袋
 aspectrecipeindex.loot_bag.drops=可能掉落的物品（抽取 8～12 次）
 aspectrecipeindex.loot_bag.gear=装备属性随机
 
+aspectrecipeindex.infusion.aspect_cost_range=消耗波动范围: %d-%d
+
 aspectrecipeindex.research.missing=合成此物品所需的研究还未完成

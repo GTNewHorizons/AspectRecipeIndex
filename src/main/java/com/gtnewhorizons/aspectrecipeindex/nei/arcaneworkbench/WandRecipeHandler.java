@@ -65,7 +65,7 @@ public class WandRecipeHandler extends ShapedArcaneRecipeHandler {
 
     @Override
     public void loadCraftingRecipes(ItemStack result) {
-        if (!(result.getItem() instanceof ItemWandCasting wand)) {
+        if (result.getItem() != ConfigItems.itemWandCasting || !(result.getItem() instanceof ItemWandCasting wand)) {
             return;
         }
         WandRod rod = wand.getRod(result);
@@ -261,7 +261,7 @@ public class WandRecipeHandler extends ShapedArcaneRecipeHandler {
     }
 
     private static boolean isScrewOrConductor(ItemStack component, GTTier value) {
-        int screwID = OreDictionary.getOreID("screw" + value.getMaterial().mName);
+        int screwID = OreDictionary.getOreID(value.getScrew());
         for (int oreID : OreDictionary.getOreIDs(component)) {
             if (oreID == screwID) return true;
         }
