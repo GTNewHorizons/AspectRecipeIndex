@@ -24,4 +24,8 @@ public class ARIConfig {
     @Config.Comment("Show combination recipes of undiscovered aspects in NEI")
     @Config.DefaultBoolean(false)
     public static boolean showUndiscoveredAspectRecipes;
+
+    @Config.Comment("Show unscanned items containing aspect")
+    @Config.DefaultBoolean(false)
+    public static boolean showUnscannedItems;
 }

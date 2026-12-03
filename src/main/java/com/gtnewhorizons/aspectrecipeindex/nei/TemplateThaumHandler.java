@@ -65,7 +65,9 @@ public abstract class TemplateThaumHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipeIndex) {
         CachedRecipe cRecipe = arecipes.get(recipeIndex);
         if (cRecipe instanceof CachedThaumRecipe cachedRecipe && !cachedRecipe.shouldShowRecipe) {
-            String textToDraw = StatCollector.translateToLocal("aspectrecipeindex.research.missing");
+            String textToDraw = cachedRecipe.prereqs.isEmpty()
+                    ? StatCollector.translateToLocal("aspectrecipeindex.research.noResearch")
+                    : StatCollector.translateToLocal("aspectrecipeindex.research.missing");
             int y = 38;
             for (String text : Minecraft.getMinecraft().fontRenderer.listFormattedStringToWidth(textToDraw, 162)) {
                 GuiDraw.drawStringC(text, 82, y, Util.ColorUtils.text.getColor(), false);

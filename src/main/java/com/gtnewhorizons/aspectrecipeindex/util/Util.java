@@ -19,12 +19,14 @@ import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
+import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.common.items.ItemWispEssence;
 
 public class Util {
 
     public static boolean shouldShowRecipe(String researchKey) {
-        return ARIConfig.showLockedRecipes || ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), researchKey);
+        return ResearchCategories.getResearch(researchKey) != null && (ARIConfig.showLockedRecipes
+                || ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), researchKey));
     }
 
     public static boolean shouldShowAspect(Aspect aspect) {
