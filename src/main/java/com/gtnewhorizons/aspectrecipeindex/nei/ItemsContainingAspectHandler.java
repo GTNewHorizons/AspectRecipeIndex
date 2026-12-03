@@ -1,13 +1,17 @@
 package com.gtnewhorizons.aspectrecipeindex.nei;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.client.resources.I18n;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.oredict.OreDictionary;
 
 import org.lwjgl.opengl.GL11;
 
@@ -15,6 +19,7 @@ import com.gtnewhorizons.aspectrecipeindex.AspectRecipeIndex;
 import com.gtnewhorizons.aspectrecipeindex.ModItems;
 import com.gtnewhorizons.aspectrecipeindex.client.ThaumcraftHooks;
 import com.gtnewhorizons.aspectrecipeindex.common.items.ItemAspect;
+import com.gtnewhorizons.aspectrecipeindex.util.ARIConfig;
 import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
@@ -22,6 +27,7 @@ import codechicken.lib.gui.GuiDraw.ITooltipLineHandler;
 import codechicken.nei.ItemsTooltipLineHandler;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiRecipe;
+import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchCategories;
@@ -59,7 +65,8 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
         final int hash = ScanManager.generateItemHash(stack.getItem(), stack.getItemDamage());
         final List<String> list = Thaumcraft.proxy.getScannedObjects().get(Util.getUsername());
 
-        if (list != null && (list.contains("@" + hash) || list.contains("#" + hash))) {
+        if (ARIConfig.showUnscannedItems
+                || (list != null && (list.contains("@" + hash) || list.contains("#" + hash)))) {
             final AspectList tags = ThaumcraftCraftingManager.getObjectTags(stack);
             return ThaumcraftCraftingManager.getBonusTags(stack, tags);
         }
@@ -131,7 +138,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
     public void drawBackground(int recipe) {
         super.drawBackground(recipe);
 
-        if (!ThaumcraftHooks.isDataLoaded()) {
+        if (!ARIConfig.showUnscannedItems && !ThaumcraftHooks.isDataLoaded()) {
             GuiDraw.drawString(
                     I18n.format(
                             "aspectrecipeindex.items_containing_aspect.still_load",
@@ -161,14 +168,14 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
 
     @Override
     public void onUpdate() {
-        if (ThaumcraftHooks.isDataLoaded()) {
+        if (ARIConfig.showUnscannedItems || ThaumcraftHooks.isDataLoaded()) {
             return;
         }
         if (ticks < -1) {
             ticks = -1;
         }
 
-        if (ticks % 200 == 0 && !arecipes.isEmpty() && arecipes.get(0) instanceof AspectCachedRecipe first) {
+        if (ticks % 200 == 0 && !arecipes.isEmpty() && arecipes.getFirst() instanceof AspectCachedRecipe first) {
             final List<ItemStack> fullList = findContainingItemStacks(first.aspect);
             first.initStackList(fullList);
         }
@@ -177,6 +184,10 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
     }
 
     private List<ItemStack> findContainingItemStacks(Aspect aspect) {
+        if (ARIConfig.showUnscannedItems) {
+            return findAllRegisteredItemStacks(aspect);
+        }
+
         ArrayList<ItemStack> stacks = new ArrayList<>();
         List<String> list = Thaumcraft.proxy.getScannedObjects().get(Util.getUsername());
 
@@ -194,7 +205,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
                     if (tags.size() <= 0) continue;
 
                     ItemStack is2 = is.copy();
-                    is2.stackSize = tags.getAmount(aspect);
+                    is2.stackSize = Math.min(tags.getAmount(aspect), 64); // Aspects are hard coded at 64 max per item
                     if (is2.stackSize <= 0) continue;
 
                     stacks.add(is2);
@@ -204,6 +215,31 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
 
         stacks.sort(Comparator.<ItemStack>comparingInt(itemStack -> itemStack.stackSize).reversed());
 
+        return stacks;
+    }
+
+    private List<ItemStack> findAllRegisteredItemStacks(Aspect aspect) {
+        ArrayList<ItemStack> stacks = new ArrayList<>();
+
+        // noinspection rawtypes
+        for (Map.Entry<List, AspectList> entry : ThaumcraftApi.objectTags.entrySet()) {
+            int amount = Math.min(entry.getValue().getAmount(aspect), 64);
+            if (amount <= 0) continue;
+
+            List<?> key = entry.getKey();
+            if (key.size() < 2 || !(key.get(0) instanceof Item item) || !(key.get(1) instanceof Integer meta)) {
+                continue;
+            }
+
+            if (meta == OreDictionary.WILDCARD_VALUE) {
+                if (ThaumcraftApi.objectTags.containsKey(Arrays.asList(item, 0))) continue;
+                meta = 0;
+            }
+
+            stacks.add(new ItemStack(item, amount, meta));
+        }
+
+        stacks.sort(Comparator.<ItemStack>comparingInt(itemStack -> itemStack.stackSize).reversed());
         return stacks;
     }
 
