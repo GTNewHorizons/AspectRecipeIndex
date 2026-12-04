@@ -20,7 +20,7 @@ public class IMCForNEI {
         // Runic Matrix
         registerHandlerInfo(InfusionRecipeHandler.class.getName(), "Thaumcraft:blockStoneDevice:2", 152);
         registerHandlerInfo(ItemsContainingAspectHandler.class.getName(), "Thaumcraft:ItemResearchNotes", 147);
-        registerTreasureHandlerInfo(TreasureBagHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 128);
+        registerTreasureHandlerInfo(TreasureHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 0);
         // Research Table
         registerHandlerInfo(AspectCombinationHandler.class.getName(), "Thaumcraft:blockTable:2", 43);
 
@@ -40,9 +40,11 @@ public class IMCForNEI {
         // TODO Advanced Alchemical Furnace render item
         // registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY,
         // "Thaumcraft:blockStoneDevice");
-        registerCatalystInfo(TreasureBagHandler.OVERLAY, "Thaumcraft:ItemLootBag:0");
-        registerCatalystInfo(TreasureBagHandler.OVERLAY, "Thaumcraft:ItemLootBag:1");
-        registerCatalystInfo(TreasureBagHandler.OVERLAY, "Thaumcraft:ItemLootBag:2");
+        for (int i = 0; i < 3; i++) {
+            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:ItemLootBag:" + i);
+            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:blockLootCrate:" + i);
+            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:blockLootUrn:" + i);
+        }
         // Research Table TODO add this block to NEI
         registerCatalystInfo(AspectCombinationHandler.OVERLAY, "Thaumcraft:blockTable:2");
     }

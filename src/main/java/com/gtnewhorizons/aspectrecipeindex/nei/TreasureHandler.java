@@ -1,19 +1,21 @@
 package com.gtnewhorizons.aspectrecipeindex.nei;
 
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraft.block.Block;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.util.WeightedRandom;
 
 import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizons.aspectrecipeindex.mixins.late.thaumcraft.UtilsAccessor;
-import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
@@ -23,18 +25,28 @@ import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.IUsageHandler;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import thaumcraft.api.internal.WeightedRandomLoot;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.config.ConfigItems;
 
-public class TreasureBagHandler extends TemplateRecipeHandler {
+public class TreasureHandler extends TemplateRecipeHandler {
 
-    public static final String OVERLAY = "thaumcraft.treasure_bag";
-    private static final int ITEMS_PER_PAGE = 45;
-    private static final DrawableResource SLOT_BACKGROUND = new DrawableBuilder("nei:textures/slot.png", 0, 0, 18, 18)
-            .setTextureSize(18, 18).build();
+    public static final String OVERLAY = "thaumcraft.treasure";
+    private static final DrawableResource SLOT_BACKGROUND = new DrawableBuilder(
+            new ResourceLocation("nei", "textures/gui/recipe/catalyst_slot.png"),
+            0,
+            0,
+            18,
+            18).setTextureSize(18, 18).build();
+    private static final DrawableResource DOWN_ARROW = new DrawableBuilder(
+            new ResourceLocation("aspectrecipeindex", "textures/gui/down_arrow.png"),
+            0,
+            0,
+            14,
+            11).setTextureSize(14, 11).build();
 
     @Override
     public String getRecipeName() {
-        return StatCollector.translateToLocal("aspectrecipeindex.treasure_bag.title");
+        return StatCollector.translateToLocal("aspectrecipeindex.treasure.title");
     }
 
     @Override
@@ -57,19 +69,23 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
         }
         GuiDraw.drawTexturedModalRect(0, 130, 7, 25, 166, 28);
         GuiDraw.drawTexturedModalRect(0, 158, 7, 66, 166, 10);
-        SLOT_BACKGROUND.draw(2, 2);
-        for (int row = 0; row < 5; row++) {
+        SLOT_BACKGROUND.draw(56, 2);
+        SLOT_BACKGROUND.draw(74, 2);
+        SLOT_BACKGROUND.draw(92, 2);
+        CachedTreasureRecipe cachedRecipe = (CachedTreasureRecipe) arecipes.get(recipeIndex);
+        for (int row = 0; row < cachedRecipe.rows; row++) {
             for (int column = 0; column < 9; column++) {
                 SLOT_BACKGROUND.draw(2 + column * 18, 33 + row * 18);
             }
         }
+        DOWN_ARROW.draw(76, 21);
     }
 
     @Override
     public void loadCraftingRecipes(String outputId, Object... results) {
         if (outputId.equals(this.getOverlayIdentifier()) || outputId.equals("all")) {
             for (int tier = 0; tier < 3; tier++) {
-                addBagRecipes(tier);
+                addTreasureRecipes(tier);
             }
         } else {
             super.loadCraftingRecipes(outputId, results);
@@ -85,7 +101,7 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
     public void loadUsageRecipes(String inputId, Object... ingredients) {
         if (inputId.equals(this.getOverlayIdentifier()) || inputId.equals("all")) {
             for (int tier = 0; tier < 3; tier++) {
-                addBagRecipes(tier);
+                addTreasureRecipes(tier);
             }
         } else {
             super.loadUsageRecipes(inputId, ingredients);
@@ -96,13 +112,13 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
     @Override
     public void loadCraftingRecipes(ItemStack result) {
         if (lootHasItem(WeightedRandomLoot.lootBagCommon, result)) {
-            addBagRecipes(0);
+            addTreasureRecipes(0);
         }
         if (lootHasItem(WeightedRandomLoot.lootBagUncommon, result)) {
-            addBagRecipes(1);
+            addTreasureRecipes(1);
         }
         if (lootHasItem(WeightedRandomLoot.lootBagRare, result)) {
-            addBagRecipes(2);
+            addTreasureRecipes(2);
         }
     }
 
@@ -118,14 +134,19 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
 
     @Override
     public void loadUsageRecipes(ItemStack ingredient) {
-        if (ingredient != null && ingredient.getItem() == ConfigItems.itemLootbag
+        if (ingredient != null && isTreasure(ingredient.getItem())
                 && ingredient.getItemDamage() >= 0
                 && ingredient.getItemDamage() < 3) {
-            addBagRecipes(ingredient.getItemDamage());
+            addTreasureRecipes(ingredient.getItemDamage());
         }
     }
 
-    private void addBagRecipes(int tier) {
+    private static boolean isTreasure(Item item) {
+        return item == ConfigItems.itemLootbag || Block.getBlockFromItem(item) == ConfigBlocks.blockLootCrate
+                || Block.getBlockFromItem(item) == ConfigBlocks.blockLootUrn;
+    }
+
+    private void addTreasureRecipes(int tier) {
         List<ItemStack> drops = new ArrayList<>();
         List<List<Tooltip>> tooltips = new ArrayList<>();
         List<WeightedRandomLoot> loot = switch (tier) {
@@ -146,18 +167,18 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
             if (entry.item.getItem() == Items.book) {
                 drops.add(new ItemStack(Items.enchanted_book));
                 if (tier == 0) {
-                    tt.add(new Tooltip("aspectrecipeindex.treasure_bag.enchant.single", MIN_ENCHANT_LEVEL));
+                    tt.add(new Tooltip("aspectrecipeindex.treasure.enchant.single", MIN_ENCHANT_LEVEL));
                 } else {
                     tt.add(
                             new Tooltip(
-                                    "aspectrecipeindex.treasure_bag.enchant.range",
+                                    "aspectrecipeindex.treasure.enchant.range",
                                     MIN_ENCHANT_LEVEL,
                                     MAX_ENCHANT_LEVEL));
                 }
             } else {
                 drops.add(entry.item.copy());
             }
-            tt.add(new Tooltip("aspectrecipeindex.treasure_bag.chance", entry.itemWeight * itemChance));
+            tt.add(new Tooltip("aspectrecipeindex.treasure.chance", entry.itemWeight * itemChance));
             tooltips.add(tt);
         }
         if (tier > 0) {
@@ -173,66 +194,88 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
                     List<Tooltip> tt = new ArrayList<>();
                     tt.add(
                             new Tooltip(
-                                    "aspectrecipeindex.treasure_bag.enchant.chance",
+                                    "aspectrecipeindex.treasure.enchant.chance",
                                     tier * 25, // tier / 4 * 100
                                     MIN_ENCHANT_LEVEL,
                                     MAX_ENCHANT_LEVEL));
-                    tt.add(new Tooltip("aspectrecipeindex.treasure_bag.durability"));
-                    tt.add(new Tooltip("aspectrecipeindex.treasure_bag.chance", gearChance * tierChances[quality]));
+                    tt.add(new Tooltip("aspectrecipeindex.treasure.durability"));
+                    tt.add(new Tooltip("aspectrecipeindex.treasure.chance", gearChance * tierChances[quality]));
                     tooltips.add(tt);
                 }
             }
         }
-        for (int start = 0; start < drops.size(); start += ITEMS_PER_PAGE) {
-            arecipes.add(new CachedLootBagRecipe(tier, drops, tooltips, start));
-        }
-    }
-
-    @Override
-    public void drawExtras(int recipeIndex) {
-        GuiDraw.drawString(
-                StatCollector.translateToLocal("aspectrecipeindex.treasure_bag.drops"),
-                3,
-                22,
-                Util.ColorUtils.text.getColor(),
-                false);
+        arecipes.add(new CachedTreasureRecipe(tier, drops, tooltips));
     }
 
     @Override
     public List<String> handleItemTooltip(GuiRecipe<?> gui, ItemStack stack, List<String> currenttip, int recipe) {
-        CachedLootBagRecipe page = (CachedLootBagRecipe) this.arecipes.get(recipe);
-        for (int i = 0; i < page.drops.size(); i++) {
-            PositionedStack pStack = page.drops.get(i);
-            if (!gui.isMouseOver(pStack, recipe)) continue;
-            if (!(pStack instanceof TooltipStack tStack)) continue;
-            for (Tooltip tooltip : tStack.getTooltips()) {
-                currenttip.add(StatCollector.translateToLocalFormatted(tooltip.tooltip, tooltip.args));
-            }
+        CachedTreasureRecipe r = (CachedTreasureRecipe) this.arecipes.get(recipe);
+        for (int i = 0; i < r.sources.size(); i++) {
+            handleTooltipStack(gui, currenttip, recipe, r.sources.get(i));
+        }
+        for (int i = 0; i < r.drops.size(); i++) {
+            handleTooltipStack(gui, currenttip, recipe, r.drops.get(i));
         }
         return currenttip;
     }
 
-    private class CachedLootBagRecipe extends CachedRecipe {
+    private static void handleTooltipStack(GuiRecipe<?> gui, List<String> currenttip, int recipe,
+            PositionedStack pStack) {
+        if (!gui.isMouseOver(pStack, recipe) || !(pStack instanceof TooltipStack tStack)) return;
+        for (Tooltip tooltip : tStack.getTooltips()) {
+            currenttip.add(StatCollector.translateToLocalFormatted(tooltip.tooltip, tooltip.args));
+        }
+    }
 
-        private final PositionedStack bag;
+    @Override
+    public int getRecipeHeight(int recipeIndex) {
+        return 11 + 18 * (((CachedTreasureRecipe) this.arecipes.get(recipeIndex)).rows + 1) + 6;
+    }
+
+    @Override
+    public void loadTransferRects() {
+        transferRects.add(new RecipeTransferRect(new Rectangle(76, 21, 14, 11), OVERLAY));
+    }
+
+    private class CachedTreasureRecipe extends CachedRecipe {
+
+        private final List<PositionedStack> sources = new ArrayList<>();
         private final List<PositionedStack> drops = new ArrayList<>();
+        public final int rows;
 
-        private CachedLootBagRecipe(int tier, List<ItemStack> allDrops, List<List<Tooltip>> tooltips, int start) {
-            bag = new PositionedStack(new ItemStack(ConfigItems.itemLootbag, 1, tier), 3, 3);
-            for (int i = start; i < Math.min(start + ITEMS_PER_PAGE, allDrops.size()); i++) {
-                int position = i - start;
-                drops.add(
-                        new TooltipStack(
-                                allDrops.get(i),
-                                3 + 18 * (position % 9),
-                                34 + 18 * (position / 9),
-                                tooltips.get(i)));
+        private CachedTreasureRecipe(int tier, List<ItemStack> allDrops, List<List<Tooltip>> tooltips) {
+            sources.add(
+                    new TooltipStack(
+                            new ItemStack(ConfigItems.itemLootbag, 1, tier),
+                            57,
+                            3,
+                            Collections.singletonList(new Tooltip("aspectrecipeindex.treasure.drops", 8, 12))));
+            sources.add(
+                    new TooltipStack(
+                            new ItemStack(ConfigBlocks.blockLootCrate, 1, tier),
+                            75,
+                            3,
+                            Collections.singletonList(
+                                    new Tooltip("aspectrecipeindex.treasure.drops", tier + 1, tier + 3))));
+            sources.add(
+                    new TooltipStack(
+                            new ItemStack(ConfigBlocks.blockLootUrn, 1, tier),
+                            93,
+                            3,
+                            Collections.singletonList(
+                                    new Tooltip("aspectrecipeindex.treasure.drops", tier + 1, tier + 3))));
+
+            for (int i = 0; i < allDrops.size(); i++) {
+                int xPos = 3 + 18 * (i % 9);
+                int yPos = 34 + 18 * (i / 9);
+                this.drops.add(new TooltipStack(allDrops.get(i), xPos, yPos, tooltips.get(i)));
             }
+            rows = (drops.size() + 8) / 9;
         }
 
         @Override
         public List<PositionedStack> getIngredients() {
-            return Collections.singletonList(bag);
+            return sources;
         }
 
         @Override
