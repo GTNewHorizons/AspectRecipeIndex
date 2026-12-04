@@ -60,7 +60,8 @@ public class Util {
           instability2     = color.rgb("instability2",    "0xAA00AA"),
           instability3     = color.rgb("instability3",    "0xFFFF55"),
           instability4     = color.rgb("instability4",    "0xFFAA00"),
-          instability5     = color.rgb("instability5",    "0xAA0000");
+          instability5     = color.rgb("instability5",    "0xAA0000"),
+          experience       = color.rgb("experience",      "0x00AA00");
       // spotless:on
     }
 

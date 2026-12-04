@@ -33,6 +33,7 @@ A new and improved mod that adds NEI support for Thaumcraft, originally based on
 * Infusion handler which shows the required items and essentia as well as the infusion's instability.
   * Runic Shielding Augmentation recipes are also displayed in this handler.
     * Each unique tier (0 → 1, 5 → 6, etc.) is shown only once with all valid items included in its input to reduce recipe bloat, but searching for uses (default U) of an item that accepts runic shielding will always show the cost to upgrade it another time.
+* Focus Upgrade Handler which shows all possible upgrades for a wand focus done in the Focal Manipulator.
 
 ### Planned Features and Contribution
 Click [here](https://github.com/GTNewHorizons/AspectRecipeIndex/issues/1) to see the tracking issue with a list of planned future features. If there's something not on that list that you wish to see added to the mod, please add a comment on that issue or make a new one suggesting it.
