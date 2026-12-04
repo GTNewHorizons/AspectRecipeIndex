@@ -13,6 +13,7 @@ import net.minecraft.util.WeightedRandom;
 import org.lwjgl.opengl.GL11;
 
 import com.gtnewhorizons.aspectrecipeindex.mixins.late.thaumcraft.UtilsAccessor;
+import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
@@ -193,7 +194,7 @@ public class TreasureBagHandler extends TemplateRecipeHandler {
                 StatCollector.translateToLocal("aspectrecipeindex.treasure_bag.drops"),
                 3,
                 22,
-                0x404040,
+                Util.ColorUtils.text.getColor(),
                 false);
     }
 
