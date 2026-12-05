@@ -39,12 +39,6 @@ public class IMCForNEI {
         registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY, "Thaumcraft:blockStoneDevice");
         // TODO Advanced Alchemical Furnace render item
         // registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY,
-        // "Thaumcraft:blockStoneDevice");
-        for (int i = 0; i < 3; i++) {
-            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:ItemLootBag:" + i);
-            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:blockLootCrate:" + i);
-            registerCatalystInfo(TreasureHandler.OVERLAY, "Thaumcraft:blockLootUrn:" + i);
-        }
         // Research Table TODO add this block to NEI
         registerCatalystInfo(AspectCombinationHandler.OVERLAY, "Thaumcraft:blockTable:2");
     }

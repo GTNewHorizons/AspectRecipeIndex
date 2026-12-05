@@ -22,7 +22,6 @@ import codechicken.nei.PositionedStack;
 import codechicken.nei.drawable.DrawableBuilder;
 import codechicken.nei.drawable.DrawableResource;
 import codechicken.nei.recipe.GuiRecipe;
-import codechicken.nei.recipe.IUsageHandler;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import thaumcraft.api.internal.WeightedRandomLoot;
 import thaumcraft.common.config.ConfigBlocks;
@@ -90,11 +89,6 @@ public class TreasureHandler extends TemplateRecipeHandler {
         } else {
             super.loadCraftingRecipes(outputId, results);
         }
-    }
-
-    @Override
-    public IUsageHandler getUsageAndCatalystHandler(String inputId, Object... ingredients) {
-        return this.getUsageHandler(inputId, ingredients); // Ignore the catalysts
     }
 
     @Override
