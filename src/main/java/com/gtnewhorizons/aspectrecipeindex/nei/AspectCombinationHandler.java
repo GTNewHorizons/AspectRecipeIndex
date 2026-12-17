@@ -91,6 +91,7 @@ public class AspectCombinationHandler extends TemplateThaumHandler {
             GuiDraw.drawStringC("=", 68, 17, Util.ColorUtils.text.getColor(), false);
             GuiDraw.drawStringC("+", 100, 17, Util.ColorUtils.text.getColor(), false);
         }
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     @Override

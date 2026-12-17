@@ -175,6 +175,7 @@ public class InfusionRecipeHandler extends TemplateThaumHandler {
             color = Util.ColorUtils.instabilityOff.getColor();
         }
         GuiDraw.drawString(text, 83 - GuiDraw.fontRenderer.getStringWidth(text) / 2, 120, color, false);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     public static void init() {
