@@ -57,9 +57,7 @@ public class AlchemyRecipeHandler extends TemplateThaumHandler {
             if (!(r instanceof CrucibleRecipe recipe) || !Util.shouldShowRecipe(recipe.key)) continue;
             if (recipe.catalystMatches(ingredient)) {
                 new AlchemyCachedRecipe(recipe, true);
-                continue;
-            }
-            if (recipe.aspects != null && recipe.aspects.aspects != null && !inputAspects.isEmpty()) {
+            } else if (recipe.aspects != null && recipe.aspects.aspects != null && !inputAspects.isEmpty()) {
                 for (Aspect a : inputAspects) {
                     if (recipe.aspects.aspects.containsKey(a)) {
                         new AlchemyCachedRecipe(recipe, true);
