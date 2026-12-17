@@ -13,11 +13,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.util.WeightedRandom;
 
-import org.lwjgl.opengl.GL11;
-
 import com.gtnewhorizons.aspectrecipeindex.mixins.late.thaumcraft.UtilsAccessor;
 
-import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.drawable.DrawableBuilder;
 import codechicken.nei.drawable.DrawableResource;
@@ -60,17 +57,11 @@ public class TreasureHandler extends TemplateRecipeHandler {
 
     @Override
     public void drawBackground(int recipeIndex) {
-        GL11.glColor4f(1, 1, 1, 1);
-        GuiDraw.changeTexture(getGuiTexture());
-        GuiDraw.drawTexturedModalRect(0, 0, 7, 11, 166, 10);
-        for (int y = 10; y < 130; y += 30) {
-            GuiDraw.drawTexturedModalRect(0, y, 7, 25, 166, 30);
-        }
-        GuiDraw.drawTexturedModalRect(0, 130, 7, 25, 166, 28);
-        GuiDraw.drawTexturedModalRect(0, 158, 7, 66, 166, 10);
+        // Sources
         SLOT_BACKGROUND.draw(56, 2);
         SLOT_BACKGROUND.draw(74, 2);
         SLOT_BACKGROUND.draw(92, 2);
+        // Rewards
         CachedTreasureRecipe cachedRecipe = (CachedTreasureRecipe) arecipes.get(recipeIndex);
         for (int row = 0; row < cachedRecipe.rows; row++) {
             for (int column = 0; column < 9; column++) {
