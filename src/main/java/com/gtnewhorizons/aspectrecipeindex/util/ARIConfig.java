@@ -28,4 +28,8 @@ public class ARIConfig {
     @Config.Comment("Show unscanned items containing aspect")
     @Config.DefaultBoolean(false)
     public static boolean showUnscannedItems;
+
+    @Config.Comment("Color names of primal aspect items")
+    @Config.DefaultBoolean(true)
+    public static boolean colorPrimalAspectNames;
 }
