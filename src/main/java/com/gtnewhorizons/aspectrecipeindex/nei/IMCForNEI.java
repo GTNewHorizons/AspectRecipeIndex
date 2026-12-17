@@ -20,28 +20,27 @@ public class IMCForNEI {
         // Runic Matrix
         registerHandlerInfo(InfusionRecipeHandler.class.getName(), "Thaumcraft:blockStoneDevice:2", 152);
         registerHandlerInfo(ItemsContainingAspectHandler.class.getName(), "Thaumcraft:ItemResearchNotes", 147);
-        registerHandlerInfo(LootBagRecipeHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 168);
+        registerTreasureHandlerInfo(TreasureHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 0);
         // Research Table
         registerHandlerInfo(AspectCombinationHandler.class.getName(), "Thaumcraft:blockTable:2", 43);
 
         // Arcane Crafting Table
-        registerCatalystInfo(new ShapedArcaneRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockTable:15");
-        registerCatalystInfo(new WandRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockTable:15");
-        registerCatalystInfo(new ShapelessArcaneRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockTable:15");
+        registerCatalystInfo(ShapedArcaneRecipeHandler.OVERLAY, "Thaumcraft:blockTable:15");
+        registerCatalystInfo(WandRecipeHandler.OVERLAY, "Thaumcraft:blockTable:15");
+        registerCatalystInfo(ShapelessArcaneRecipeHandler.OVERLAY, "Thaumcraft:blockTable:15");
         // Crucible
-        registerCatalystInfo(new AlchemyRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockMetalDevice");
+        registerCatalystInfo(AlchemyRecipeHandler.OVERLAY, "Thaumcraft:blockMetalDevice");
         // TODO Fix item render for Thaumatorium
         // Thaumatorium
-        // registerCatalystInfo(new AlchemyRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockMetalDevice:10");
-        registerCatalystInfo(new InfusionRecipeHandler().getOverlayIdentifier(), "Thaumcraft:blockStoneDevice:2");
-        registerCatalystInfo(new ItemsContainingAspectHandler().getOverlayIdentifier(), "Thaumcraft:ItemThaumometer");
+        // registerCatalystInfo(AlchemyRecipeHandler.OVERLAY, "Thaumcraft:blockMetalDevice:10");
+        registerCatalystInfo(InfusionRecipeHandler.OVERLAY, "Thaumcraft:blockStoneDevice:2");
+        registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY, "Thaumcraft:ItemThaumometer");
         // Alchemical Furnace
-        registerCatalystInfo(new ItemsContainingAspectHandler().getOverlayIdentifier(), "Thaumcraft:blockStoneDevice");
+        registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY, "Thaumcraft:blockStoneDevice");
         // TODO Advanced Alchemical Furnace render item
-        // registerCatalystInfo(new ItemsContainingAspectHandler().getOverlayIdentifier(),
-        // "Thaumcraft:blockStoneDevice");
+        // registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY,
         // Research Table TODO add this block to NEI
-        registerCatalystInfo(new AspectCombinationHandler().getOverlayIdentifier(), "Thaumcraft:blockTable:2");
+        registerCatalystInfo(AspectCombinationHandler.OVERLAY, "Thaumcraft:blockTable:2");
     }
 
     private static void registerHandlerInfo(String name, String stack, int height) {
@@ -52,16 +51,30 @@ public class IMCForNEI {
         NBT.setBoolean("modRequired", true);
         NBT.setString("itemName", stack);
         NBT.setInteger("handlerHeight", height);
-        NBT.setInteger("maxRecipesPerPage", 2);
+        NBT.setBoolean("multipleWidgetsAllowed", true);
+        FMLInterModComms.sendMessage("NotEnoughItems", "registerHandlerInfo", NBT);
+    }
+
+    private static void registerTreasureHandlerInfo(String name, String stack, int height) {
+        NBTTagCompound NBT = new NBTTagCompound();
+        NBT.setString("handler", name);
+        NBT.setString("modName", "Thaumcraft");
+        NBT.setString("modId", "Thaumcraft");
+        NBT.setBoolean("modRequired", true);
+        NBT.setString("itemName", stack);
+        NBT.setInteger("handlerHeight", height);
+        NBT.setBoolean("multipleWidgetsAllowed", false);
+        NBT.setBoolean("showFavoritesButton", false);
+        NBT.setBoolean("showOverlayButton", false);
         FMLInterModComms.sendMessage("NotEnoughItems", "registerHandlerInfo", NBT);
     }
 
     private static void registerCatalystInfo(String handlerName, String stack) {
-        NBTTagCompound aNBT = new NBTTagCompound();
-        aNBT.setString("handlerID", handlerName);
-        aNBT.setString("itemName", stack);
-        aNBT.setInteger("priority", 0);
-        FMLInterModComms.sendMessage("NotEnoughItems", "registerCatalystInfo", aNBT);
+        NBTTagCompound NBT = new NBTTagCompound();
+        NBT.setString("handlerID", handlerName);
+        NBT.setString("itemName", stack);
+        NBT.setInteger("priority", 0);
+        FMLInterModComms.sendMessage("NotEnoughItems", "registerCatalystInfo", NBT);
     }
 
 }
