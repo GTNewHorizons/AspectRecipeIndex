@@ -20,9 +20,11 @@ public class IMCForNEI {
         // Runic Matrix
         registerHandlerInfo(InfusionRecipeHandler.class.getName(), "Thaumcraft:blockStoneDevice:2", 152);
         registerHandlerInfo(ItemsContainingAspectHandler.class.getName(), "Thaumcraft:ItemResearchNotes", 147);
-        registerTreasureHandlerInfo(TreasureHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 0);
+        registerHandlerInfoNoBadges(TreasureHandler.class.getName(), "Thaumcraft:ItemLootBag:0", 0);
         // Research Table
         registerHandlerInfo(AspectCombinationHandler.class.getName(), "Thaumcraft:blockTable:2", 43);
+        // Focal Manipulator
+        registerHandlerInfoNoBadges(FocusUpgradeHandler.class.getName(), "Thaumcraft:blockStoneDevice:13", 77);
 
         // Arcane Crafting Table
         registerCatalystInfo(ShapedArcaneRecipeHandler.OVERLAY, "Thaumcraft:blockTable:15");
@@ -41,6 +43,9 @@ public class IMCForNEI {
         // registerCatalystInfo(ItemsContainingAspectHandler.OVERLAY,
         // Research Table TODO add this block to NEI
         registerCatalystInfo(AspectCombinationHandler.OVERLAY, "Thaumcraft:blockTable:2");
+        registerCatalystInfo(new AspectCombinationHandler().getOverlayIdentifier(), "Thaumcraft:blockTable:2");
+        // Focal Manipulator
+        registerCatalystInfo(FocusUpgradeHandler.OVERLAY, "Thaumcraft:blockStoneDevice:13");
     }
 
     private static void registerHandlerInfo(String name, String stack, int height) {
@@ -55,7 +60,7 @@ public class IMCForNEI {
         FMLInterModComms.sendMessage("NotEnoughItems", "registerHandlerInfo", NBT);
     }
 
-    private static void registerTreasureHandlerInfo(String name, String stack, int height) {
+    private static void registerHandlerInfoNoBadges(String name, String stack, int height) {
         NBTTagCompound NBT = new NBTTagCompound();
         NBT.setString("handler", name);
         NBT.setString("modName", "Thaumcraft");
@@ -63,7 +68,7 @@ public class IMCForNEI {
         NBT.setBoolean("modRequired", true);
         NBT.setString("itemName", stack);
         NBT.setInteger("handlerHeight", height);
-        NBT.setBoolean("multipleWidgetsAllowed", false);
+        NBT.setBoolean("multipleWidgetsAllowed", true);
         NBT.setBoolean("showFavoritesButton", false);
         NBT.setBoolean("showOverlayButton", false);
         FMLInterModComms.sendMessage("NotEnoughItems", "registerHandlerInfo", NBT);
