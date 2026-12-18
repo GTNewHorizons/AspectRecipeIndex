@@ -57,9 +57,7 @@ public class AlchemyRecipeHandler extends TemplateThaumHandler {
             if (!(r instanceof CrucibleRecipe recipe) || !Util.shouldShowRecipe(recipe.key)) continue;
             if (recipe.catalystMatches(ingredient)) {
                 new AlchemyCachedRecipe(recipe, true);
-                continue;
-            }
-            if (recipe.aspects != null && recipe.aspects.aspects != null && !inputAspects.isEmpty()) {
+            } else if (recipe.aspects != null && recipe.aspects.aspects != null && !inputAspects.isEmpty()) {
                 for (Aspect a : inputAspects) {
                     if (recipe.aspects.aspects.containsKey(a)) {
                         new AlchemyCachedRecipe(recipe, true);
@@ -122,7 +120,7 @@ public class AlchemyRecipeHandler extends TemplateThaumHandler {
                     Aspect aspect = aspects.getAspectsSortedAmount()[count++];
                     final int posX = xBase + column * 20 + offSet;
                     final int posY = yBase + row * 20;
-                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect), 1);
+                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect));
                     ItemAspect.setAspect(stack, aspect);
                     this.ingredients.add(new PositionedStack(stack, posX, posY, false));
                 }

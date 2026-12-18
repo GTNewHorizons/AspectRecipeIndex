@@ -68,54 +68,52 @@ public class ClientTickEventsFMLMixin {
         AspectList tags = ThaumcraftCraftingManager.getObjectTags(stack);
         tags = ThaumcraftCraftingManager.getBonusTags(stack, tags);
 
-        if (tags.size() > 0) {
+        if (tags.size() <= 0) return;
+        GL11.glPushMatrix();
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+
+        Point mouse = GuiDraw.getMousePosition();
+        int shiftx = -8;
+        int shifty = -8;
+
+        int index = 0;
+        for (Aspect tag : tags.getAspectsSortedAmount()) {
+            if (tag == null) continue;
+
+            int x = mouse.x + 17 + index * 18;
+            int y = mouse.y + 7 - 33;
+
+            UtilsFX.bindTexture("textures/aspects/_back.png");
             GL11.glPushMatrix();
-            GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-            GL11.glDisable(GL11.GL_LIGHTING);
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glTranslated(x + shiftx - 2, y + shifty - 2, 0);
+            GL11.glScaled(1.25D, 1.25D, 1);
+            UtilsFX.drawTexturedQuadFull(0, 0, UtilsFX.getGuiZLevel(gui));
+            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glPopMatrix();
 
-            Point mouse = GuiDraw.getMousePosition();
-            int shiftx = -8;
-            int shifty = -8;
-
-            int index = 0;
-            for (Aspect tag : tags.getAspectsSortedAmount()) {
-                if (tag == null) continue;
-
-                int x = mouse.x + 17 + index * 18;
-                int y = mouse.y + 7 - 33;
-
-                UtilsFX.bindTexture("textures/aspects/_back.png");
+            if (Thaumcraft.proxy.playerKnowledge.hasDiscoveredAspect(player.getCommandSenderName(), tag)) {
+                UtilsFX.drawTag(x + shiftx, y + shifty, tag, tags.getAmount(tag), 0, UtilsFX.getGuiZLevel(gui));
+            } else {
+                UtilsFX.bindTexture("textures/aspects/_unknown.png");
                 GL11.glPushMatrix();
                 GL11.glEnable(GL11.GL_BLEND);
                 GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                GL11.glTranslated(x + shiftx - 2, y + shifty - 2, 0);
-                GL11.glScaled(1.25D, 1.25D, 1);
+                GL11.glTranslated(x + shiftx, y + shifty, 0);
                 UtilsFX.drawTexturedQuadFull(0, 0, UtilsFX.getGuiZLevel(gui));
                 GL11.glDisable(GL11.GL_BLEND);
                 GL11.glPopMatrix();
-
-                if (Thaumcraft.proxy.playerKnowledge.hasDiscoveredAspect(player.getCommandSenderName(), tag)) {
-                    UtilsFX.drawTag(x + shiftx, y + shifty, tag, tags.getAmount(tag), 0, UtilsFX.getGuiZLevel(gui));
-                } else {
-                    UtilsFX.bindTexture("textures/aspects/_unknown.png");
-                    GL11.glPushMatrix();
-                    GL11.glEnable(GL11.GL_BLEND);
-                    GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                    GL11.glTranslated(x + shiftx, y + shifty, 0);
-                    UtilsFX.drawTexturedQuadFull(0, 0, UtilsFX.getGuiZLevel(gui));
-                    GL11.glDisable(GL11.GL_BLEND);
-                    GL11.glPopMatrix();
-                }
-
-                index++;
             }
 
-            GL11.glEnable(GL11.GL_DEPTH_TEST);
-            GL11.glPopAttrib();
-            GL11.glPopMatrix();
+            index++;
         }
 
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glPopAttrib();
+        GL11.glPopMatrix();
     }
 
 }
