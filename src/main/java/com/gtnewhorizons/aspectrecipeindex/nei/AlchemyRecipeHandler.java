@@ -120,7 +120,7 @@ public class AlchemyRecipeHandler extends TemplateThaumHandler {
                     Aspect aspect = aspects.getAspectsSortedAmount()[count++];
                     final int posX = xBase + column * 20 + offSet;
                     final int posY = yBase + row * 20;
-                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect), 1);
+                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect));
                     ItemAspect.setAspect(stack, aspect);
                     this.ingredients.add(new PositionedStack(stack, posX, posY, false));
                 }

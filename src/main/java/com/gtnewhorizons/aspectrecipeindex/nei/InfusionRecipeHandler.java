@@ -406,7 +406,7 @@ public class InfusionRecipeHandler extends TemplateThaumHandler {
                     Aspect aspect = sortedAspects[count++];
                     int posX = baseX + column * 20 + xOffset;
                     int posY = baseY + row * 20;
-                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect), 1);
+                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect));
                     ItemAspect.setAspect(stack, aspect);
                     PositionedStack positioned = new PositionedStack(stack, posX, posY, false);
                     this.ingredients.add(positioned);
