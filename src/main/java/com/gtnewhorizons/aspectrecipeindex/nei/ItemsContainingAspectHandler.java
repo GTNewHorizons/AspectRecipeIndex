@@ -227,7 +227,9 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
             if (amount <= 0) continue;
 
             List<?> key = entry.getKey();
-            if (key.size() < 2 || !(key.get(0) instanceof Item item) || !(key.get(1) instanceof Integer meta)) {
+            if (key.size() < 2 || !(key.get(0) instanceof Item item)
+                    || !(key.get(1) instanceof Integer meta)
+                    || Item.getIdFromItem(item) < 1) { // Some mods disable items by setting negative ids
                 continue;
             }
 
