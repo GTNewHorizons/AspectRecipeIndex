@@ -8,6 +8,7 @@
   "mixins": [
     "thaumcraft.ClientTickEventsFMLMixin",
     "thaumcraft.MappingThreadMixin",
+    "thaumcraft.ThaumcraftAPIAccessor",
     "thaumcraft.UtilsAccessor"
   ]
 }
