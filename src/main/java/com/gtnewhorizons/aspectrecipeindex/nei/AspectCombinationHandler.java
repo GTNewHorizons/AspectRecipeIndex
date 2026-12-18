@@ -1,5 +1,7 @@
 package com.gtnewhorizons.aspectrecipeindex.nei;
 
+import java.util.List;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
@@ -12,6 +14,7 @@ import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
+import codechicken.nei.recipe.GuiRecipe;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.research.ResearchCategories;
 
@@ -91,6 +94,7 @@ public class AspectCombinationHandler extends TemplateThaumHandler {
             GuiDraw.drawStringC("=", 68, 17, Util.ColorUtils.text.getColor(), false);
             GuiDraw.drawStringC("+", 100, 17, Util.ColorUtils.text.getColor(), false);
         }
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     @Override
@@ -104,6 +108,15 @@ public class AspectCombinationHandler extends TemplateThaumHandler {
         if (recipe == 0) {
             super.drawExtras(recipe);
         }
+    }
+
+    @Override
+    public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipeIndex) {
+        // Only show these for the first result to limit clutter
+        if (recipeIndex == 0) {
+            return super.handleTooltip(gui, list, recipeIndex);
+        }
+        return list;
     }
 
     protected class AspectCombinationRecipe extends CachedThaumRecipe {

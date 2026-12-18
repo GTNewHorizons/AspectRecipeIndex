@@ -158,7 +158,7 @@ public class ShapedArcaneRecipeHandler extends TemplateThaumHandler {
                 Aspect aspect = sorted[i];
                 int posX = startX + i * spacing;
 
-                ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect), 1);
+                ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect));
                 ItemAspect.setAspect(stack, aspect);
 
                 vis.add(new PositionedStack(stack, posX, baseY, false));

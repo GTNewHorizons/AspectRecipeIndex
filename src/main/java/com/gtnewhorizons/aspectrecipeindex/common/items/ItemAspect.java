@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
@@ -77,12 +78,21 @@ public class ItemAspect extends Item {
         }
         String username = Util.getUsername();
         if (ThaumcraftApiHelper.hasDiscoveredAspect(username, aspect)) {
-            return aspect.getName();
+            return formatAspectName(aspect);
         }
         if (ARIConfig.showUndiscoveredAspectNames) {
-            return StatCollector.translateToLocalFormatted("aspectrecipeindex.aspect.undiscovered", aspect.getName());
+            return StatCollector
+                    .translateToLocalFormatted("aspectrecipeindex.aspect.undiscovered", formatAspectName(aspect));
         }
         return StatCollector.translateToLocal("tc.aspect.unknown");
+    }
+
+    private static String formatAspectName(Aspect aspect) {
+        if (ARIConfig.colorPrimalAspectNames && aspect.getChatcolor() != null) {
+            return "§" + aspect.getChatcolor() + aspect.getName() + EnumChatFormatting.RESET;
+        } else {
+            return aspect.getName();
+        }
     }
 
     @SideOnly(Side.CLIENT)
