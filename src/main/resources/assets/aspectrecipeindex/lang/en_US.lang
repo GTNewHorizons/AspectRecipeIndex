@@ -17,6 +17,7 @@ aspectrecipeindex.wand_crafting.title=Wand Crafting
 aspectrecipeindex.shapeless_arcane_crafting.title=Shapeless Arcane Crafting
 aspectrecipeindex.focus_upgrade.title=Focus Upgrades
 aspectrecipeindex.infernal_furnace_bonus.title=Infernal Furnace Bonuses
+aspectrecipeindex.native_clusters.title=Native Clusters
 
 aspectrecipeindex.research.missing=You haven't completed the research required to craft this item.
 aspectrecipeindex.research.noResearch=This item has no associated research and is uncraftable. Contact the mod creator to add a research requirement or remove the recipe.
