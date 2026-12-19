@@ -1,6 +1,8 @@
 package com.gtnewhorizons.aspectrecipeindex.nei;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
 
 import com.gtnewhorizons.aspectrecipeindex.AspectRecipeIndex;
@@ -19,6 +21,7 @@ import codechicken.nei.recipe.TemplateRecipeHandler;
 import thaumcraft.client.gui.GuiArcaneWorkbench;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.config.ConfigItems;
+import thaumcraft.common.items.wands.foci.ItemFocusExcavation;
 
 public class NEIConfig implements IConfigureNEI {
 
@@ -35,6 +38,11 @@ public class NEIConfig implements IConfigureNEI {
         ItemStack researchNotes = new ItemStack(ConfigItems.itemResearchNotes);
         ItemStack lootBag = new ItemStack(ConfigItems.itemLootbag);
         ItemStack bellows = new ItemStack(ConfigBlocks.blockWoodenDevice);
+        ItemStack nativeCluster = new ItemStack(ConfigItems.itemNugget, 1, 16);
+        ItemStack corePickaxe = new ItemStack(ConfigItems.itemPickElemental);
+        ItemStack primalCrusher = new ItemStack(ConfigItems.itemPrimalCrusher);
+        ItemStack dowsingExcavationFocus = new ItemStack(ConfigItems.itemFocusExcavation);
+        setDowsingFocusNBT(dowsingExcavationFocus);
 
         registerNEIHandler(
                 new ItemsContainingAspectHandler(),
@@ -89,6 +97,7 @@ public class NEIConfig implements IConfigureNEI {
                         .setShowOverlayButton(false).build());
         API.addRecipeCatalyst(focalManipulator, FocusUpgradeHandler.OVERLAY);
 
+        // TODO Replace drawn icon with fixed infernal furnace item
         registerNEIHandler(
                 new InfernalFurnaceBonusHandler(),
                 defaultBuilder(InfernalFurnaceBonusHandler.OVERLAY, null, 65).setDisplayImage(
@@ -100,6 +109,13 @@ public class NEIConfig implements IConfigureNEI {
                                 16).setTextureSize(16, 16).addPadding(-1, -1, -1, -1).build())
                         .build());
         API.addRecipeCatalyst(bellows, InfernalFurnaceBonusHandler.OVERLAY);
+
+        registerNEIHandler(
+                new NativeClusterHandler(),
+                defaultBuilder(NativeClusterHandler.OVERLAY, nativeCluster, 32).build());
+        API.addRecipeCatalyst(corePickaxe, NativeClusterHandler.OVERLAY);
+        API.addRecipeCatalyst(primalCrusher, NativeClusterHandler.OVERLAY);
+        API.addRecipeCatalyst(dowsingExcavationFocus, NativeClusterHandler.OVERLAY);
 
         ArcaneSlotPositioner positioner = new ArcaneSlotPositioner();
         API.registerGuiOverlay(GuiArcaneWorkbench.class, ShapedArcaneRecipeHandler.OVERLAY, positioner);
@@ -138,5 +154,17 @@ public class NEIConfig implements IConfigureNEI {
     @Override
     public String getVersion() {
         return AspectRecipeIndex.VERSION;
+    }
+
+    private static void setDowsingFocusNBT(ItemStack focus) {
+        NBTTagCompound nbt = new NBTTagCompound();
+        NBTTagList upgradeList = new NBTTagList();
+        nbt.setTag("upgrade", upgradeList);
+        for (short id : new short[] { -1, -1, ItemFocusExcavation.dowsing.id, -1, -1 }) {
+            NBTTagCompound f = new NBTTagCompound();
+            f.setShort("id", id);
+            upgradeList.appendTag(f);
+        }
+        focus.setTagCompound(nbt);
     }
 }
