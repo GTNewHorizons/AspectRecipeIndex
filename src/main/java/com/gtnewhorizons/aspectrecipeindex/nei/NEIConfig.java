@@ -46,7 +46,7 @@ public class NEIConfig implements IConfigureNEI {
 
         registerNEIHandler(
                 new ItemsContainingAspectHandler(),
-                defaultBuilder(ItemsContainingAspectHandler.OVERLAY, researchNotes, 116).setShowFavoritesButton(false)
+                defaultBuilder(ItemsContainingAspectHandler.OVERLAY, researchNotes, 0).setShowFavoritesButton(false)
                         .setShowOverlayButton(false).build());
         API.addRecipeCatalyst(thaumometer, ItemsContainingAspectHandler.OVERLAY);
         API.addRecipeCatalyst(alchemicalFurnace, ItemsContainingAspectHandler.OVERLAY);
