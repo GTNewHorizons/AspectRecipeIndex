@@ -15,7 +15,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.lwjgl.opengl.GL11;
 
-import com.gtnewhorizons.aspectrecipeindex.AspectRecipeIndex;
 import com.gtnewhorizons.aspectrecipeindex.ModItems;
 import com.gtnewhorizons.aspectrecipeindex.client.ThaumcraftHooks;
 import com.gtnewhorizons.aspectrecipeindex.common.items.ItemAspect;
@@ -24,9 +23,13 @@ import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
 import codechicken.lib.gui.GuiDraw.ITooltipLineHandler;
+import codechicken.lib.vec.Rectangle4i;
 import codechicken.nei.ItemsTooltipLineHandler;
 import codechicken.nei.PositionedStack;
+import codechicken.nei.drawable.DrawableBuilder;
+import codechicken.nei.drawable.DrawableResource;
 import codechicken.nei.recipe.GuiRecipe;
+import codechicken.nei.scroll.GuiHelper;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -38,13 +41,14 @@ import thaumcraft.common.lib.research.ScanManager;
 
 public class ItemsContainingAspectHandler extends TemplateThaumHandler {
 
-    private static final ResourceLocation BACKGROUND = new ResourceLocation(
-            AspectRecipeIndex.MODID,
-            "textures/gui/itemstack_background.png");
-    private static final int STACKS_OVERLAY_WIDTH = 163;
-    private static final int STACKS_OVERLAY_HEIGHT = 74;
-    private static final int STACKS_OVERLAY_START_X = TemplateThaumHandler.OUTPUT_X - STACKS_OVERLAY_WIDTH / 2 + 8;
-    private static final int STACKS_OVERLAY_START_Y = 116 - STACKS_OVERLAY_HEIGHT;
+    private static final DrawableResource SLOT_ROW = new DrawableBuilder(
+            new ResourceLocation("minecraft", "textures/gui/container/inventory.png"),
+            7,
+            83,
+            162,
+            18).build();
+    private static final int STACKS_OVERLAY_START_X = 2;
+    private static final int STACKS_OVERLAY_START_Y = 30;
     public static final String OVERLAY = "thaumcraft.items_containing_aspect";
     private int ticks;
 
@@ -123,11 +127,11 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
     public void loadCraftingRecipes(String outputId, Object... results) {
         if (outputId.equals(this.getOverlayIdentifier())) {
             for (Aspect aspect : Aspect.aspects.values()) {
-                if (!Util.shouldShowAspect(aspect)) {
-                    continue;
-                }
+                if (!Util.shouldShowAspect(aspect)) continue;
                 final List<ItemStack> containingItemStacks = findContainingItemStacks(aspect);
-                new AspectCachedRecipe(aspect, containingItemStacks);
+                if (!containingItemStacks.isEmpty()) {
+                    new AspectCachedRecipe(aspect, containingItemStacks);
+                }
             }
         } else if (outputId.equals("item")) {
             this.loadCraftingRecipes((ItemStack) results[0]);
@@ -148,22 +152,27 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
                     32,
                     Util.ColorUtils.text.getColor(),
                     true);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            return;
         }
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        GuiDraw.changeTexture(BACKGROUND);
-        GuiDraw.drawTexturedModalRect(
-                STACKS_OVERLAY_START_X,
-                STACKS_OVERLAY_START_Y,
-                0,
-                0,
-                STACKS_OVERLAY_WIDTH,
-                STACKS_OVERLAY_HEIGHT);
-    }
+        final Rectangle4i clip = GuiHelper.getScissorBounds();
+        AspectCachedRecipe r = (AspectCachedRecipe) arecipes.get(recipe);
+        if (clip == null) {
+            for (int i = 0; i < r.rows; i++) {
+                SLOT_ROW.draw(STACKS_OVERLAY_START_X, STACKS_OVERLAY_START_Y + i * 18);
+            }
+        } else {
+            int startY = STACKS_OVERLAY_START_Y;
+            int rowHeight = 18;
 
-    @Override
-    public void drawForeground(int recipe) {
-        drawExtras(recipe);
+            int firstRow = Math.max(0, (clip.y - startY) / rowHeight);
+            int lastRow = Math.min(r.rows - 1, (clip.y + clip.h - 1 - startY) / rowHeight);
+
+            for (int i = firstRow; i <= lastRow; i++) {
+                SLOT_ROW.draw(STACKS_OVERLAY_START_X, startY + i * rowHeight);
+            }
+        }
     }
 
     @Override
@@ -177,7 +186,7 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
 
         if (ticks % 200 == 0 && !arecipes.isEmpty() && arecipes.getFirst() instanceof AspectCachedRecipe first) {
             final List<ItemStack> fullList = findContainingItemStacks(first.aspect);
-            first.initStackList(fullList);
+            first.setIngredients(fullList);
         }
 
         ticks++;
@@ -245,23 +254,25 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
         return stacks;
     }
 
+    @Override
+    public int getRecipeHeight(int recipeIndex) {
+        return STACKS_OVERLAY_START_Y + 18 * ((AspectCachedRecipe) this.arecipes.get(recipeIndex)).rows + 2;
+    }
+
+    @Override
+    public List<PositionedStack> getAuxiliaryStacks(int recipe) {
+        return arecipes.get(recipe).getAuxiliaries();
+    }
+
     protected class AspectCachedRecipe extends CachedThaumRecipe {
 
-        private static final int STACKS_COUNT = 36;
         private final Aspect aspect;
-        private final int start;
-        private ItemStack[] localPageStacks;
-        private List<PositionedStack> ingredients = null;
+        private final List<PositionedStack> ingredients = new ArrayList<>();
         private final PositionedStack result;
-        private AspectCachedRecipe next = null;
+        public final int rows;
 
-        public AspectCachedRecipe(Aspect aspect, List<ItemStack> fullItemStackList) {
-            this(aspect, fullItemStackList, 0);
-        }
-
-        private AspectCachedRecipe(Aspect aspect, List<ItemStack> fullItemStackList, int start) {
+        public AspectCachedRecipe(Aspect aspect, List<ItemStack> items) {
             super(true);
-            this.start = start;
             this.aspect = aspect;
 
             final ItemStack aspectStack = new ItemStack(ModItems.itemAspect);
@@ -269,18 +280,17 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
             this.result = new PositionedStack(aspectStack, TemplateThaumHandler.OUTPUT_X, 5);
             prereqs.add(new ResearchInfo(ResearchCategories.getResearch("ASPECTS"), true));
 
+            setIngredients(items);
+            rows = (items.size() + 8) / 9;
             arecipes.add(this);
-            initStackList(fullItemStackList);
         }
 
-        private void initStackList(List<ItemStack> fullItemStackList) {
-            this.localPageStacks = getItemsInInterval(fullItemStackList);
-            this.ingredients = null;
-
-            if (next != null) {
-                next.initStackList(fullItemStackList);
-            } else if (start + STACKS_COUNT < fullItemStackList.size()) {
-                next = new AspectCachedRecipe(aspect, fullItemStackList, start + STACKS_COUNT);
+        private void setIngredients(List<ItemStack> fullItemStackList) {
+            for (int i = 0; i < fullItemStackList.size(); i++) {
+                final int x = STACKS_OVERLAY_START_X + 1 + i % 9 * 18;
+                final int y = STACKS_OVERLAY_START_Y + 1 + i / 9 * 18;
+                ItemStack stack = fullItemStackList.get(i);
+                ingredients.add(new PositionedStack(stack, x, y, false));
             }
         }
 
@@ -290,29 +300,8 @@ public class ItemsContainingAspectHandler extends TemplateThaumHandler {
         }
 
         @Override
-        public List<PositionedStack> getIngredients() {
-            if (ingredients == null) {
-                ingredients = new ArrayList<>(localPageStacks.length);
-                for (int i = 0; i < localPageStacks.length; i++) {
-                    int x = STACKS_OVERLAY_START_X + 1 /* small offset from top like in vanilla */ + i % 9 * (16 + 2);
-                    int y = STACKS_OVERLAY_START_Y + 1 /* small offset from top like in vanilla */ + i / 9 * (16 + 2);
-                    ItemStack stack = localPageStacks[i];
-                    ingredients.add(new PositionedStack(stack, x, y));
-                }
-            }
-
+        public List<PositionedStack> getAuxiliaries() {
             return ingredients;
-        }
-
-        private ItemStack[] getItemsInInterval(List<ItemStack> stacksIn) {
-            int count = start + STACKS_COUNT <= stacksIn.size() ? STACKS_COUNT : stacksIn.size() - start;
-            ItemStack[] itemStacks = new ItemStack[count];
-
-            for (int i = 0; i < itemStacks.length; i++) {
-                itemStacks[i] = stacksIn.get(start + i);
-            }
-
-            return itemStacks;
         }
     }
 }
