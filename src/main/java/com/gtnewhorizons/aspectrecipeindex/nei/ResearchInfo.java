@@ -165,6 +165,7 @@ public class ResearchInfo {
         double y = research.displayRow * 24 - RESEARCH_OFFSET_Y;
 
         MC.displayGuiScreen(new GuiResearchBrowser(x, y));
+        MC.thePlayer.playSound("thaumcraft:page", 1.0F, 1.0F);
         return true;
     }
 
@@ -187,6 +188,7 @@ public class ResearchInfo {
         if (research.isHidden() && !hasTrigger(research)) {
             MC.thePlayer.addChatMessage(
                     new ChatComponentTranslation("research.trigger.desc.UNKNOWN", research.key, research.category));
+            MC.thePlayer.playSound("thaumcraft:craftfail", 1.0F, 1.0F);
             MC.thePlayer.closeScreen();
             return true;
         }
