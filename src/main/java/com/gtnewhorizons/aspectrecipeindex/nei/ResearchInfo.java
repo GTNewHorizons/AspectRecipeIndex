@@ -2,16 +2,24 @@ package com.gtnewhorizons.aspectrecipeindex.nei;
 
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizons.aspectrecipeindex.AspectRecipeIndex;
+import com.gtnewhorizons.aspectrecipeindex.mixins.late.thaumcraft.GuiResearchBrowserAccessor;
 import com.gtnewhorizons.aspectrecipeindex.util.Util;
 
 import codechicken.lib.gui.GuiDraw;
@@ -21,13 +29,19 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchCategoryList;
 import thaumcraft.api.research.ResearchItem;
+import thaumcraft.client.gui.GuiResearchBrowser;
+import thaumcraft.client.gui.GuiResearchRecipe;
 import thaumcraft.client.lib.UtilsFX;
 import thaumcraft.common.lib.research.ResearchManager;
 import tuhljin.automagy.config.ModResearchItems;
+import tuhljin.automagy.lib.ThaumcraftExtension;
 
 public class ResearchInfo {
 
     private static final boolean AUTOMAGY = Loader.isModLoaded("Automagy");
+    private static final Minecraft MC = Minecraft.getMinecraft();
+    public static final int RESEARCH_OFFSET_X = 101;
+    public static final int RESEARCH_OFFSET_Y = 87;
     private final boolean isResearched;
     private final String category;
     private final String research;
@@ -65,8 +79,8 @@ public class ResearchInfo {
         try {
             getResearchPrerequisites(list, researchItem);
         } catch (Exception ignored) {} // modded thaum is weird sometimes
-        if (list.size() > 1) {
-            list.add(1, "");
+        if (list.size() > 2) {
+            list.add(2, "");
         }
     }
 
@@ -89,7 +103,7 @@ public class ResearchInfo {
         if (!isResearched) {
             GL11.glTranslated(20, 1, 0);
             GL11.glScaled(1.9, 1.9, 0);
-            GuiDraw.drawString("X", 0, 0, 0xAB0000, false);
+            GuiDraw.drawString("X", 0, 0, Util.ColorUtils.error.getColor(), false);
         }
         GL11.glPopAttrib();
         GL11.glPopMatrix();
@@ -101,8 +115,144 @@ public class ResearchInfo {
         return new Rectangle(gui.guiLeft + offset.x + prevX, gui.guiTop + offset.y + prevY, width, 13);
     }
 
+    public boolean onClick() {
+        return researchItem != null && openResearch(researchItem);
+    }
+
+    private boolean openResearch(ResearchItem research) {
+        if (!Util.isResearchComplete(research.key)) return findRequiredParent(research);
+        // There's always an edge case...
+        if (research.key.equals("CAP_iron") || research.key.equals("ROD_wood")) {
+            research = ResearchCategories.getResearch("BASICTHAUMATURGY");
+        } else if (research.getPages() == null) {
+            AspectRecipeIndex.LOGGER.warn(
+                    "Tried to show research {} in category {} which has no pages!",
+                    research.key,
+                    research.category);
+            return false;
+        }
+        GuiResearchBrowserAccessor.setSelectedCategory(research.category);
+        double x = research.displayColumn * 24 - RESEARCH_OFFSET_X;
+        double y = research.displayRow * 24 - RESEARCH_OFFSET_Y;
+        MC.displayGuiScreen(new GuiResearchRecipe(research, 0, x, y));
+        MC.thePlayer.playSound("thaumcraft:page", 1.0F, 1.0F);
+        return true;
+    }
+
+    private boolean findRequiredParent(ResearchItem research) {
+        // Find first available unresearched parent
+        if (research.parents != null) {
+            for (String parent : research.parents) {
+                if (!Util.isResearchComplete(parent)) {
+                    return findRequiredParent(ResearchCategories.getResearch(parent));
+                }
+            }
+        }
+        if (research.parentsHidden != null) {
+            for (String parent : research.parentsHidden) {
+                if (!Util.isResearchComplete(parent)) {
+                    return findRequiredParent(ResearchCategories.getResearch(parent));
+                }
+            }
+        }
+        if (handleSpecialTriggerResearch(research)) return true;
+        if (!Util.isResearchComplete("@" + research.key) && findUnscannedClues(research)) return true;
+        if (AUTOMAGY && "AUTOMAGY".equals(research.category) && hasKillScan(research)) return true;
+        // Focus this research if unresearched and prereqs are met
+        GuiResearchBrowserAccessor.setSelectedCategory(research.category);
+        double x = research.displayColumn * 24 - RESEARCH_OFFSET_X;
+        double y = research.displayRow * 24 - RESEARCH_OFFSET_Y;
+
+        MC.displayGuiScreen(new GuiResearchBrowser(x, y));
+        return true;
+    }
+
+    private boolean handleSpecialTriggerResearch(ResearchItem research) {
+        if (StatCollector.canTranslate("research.trigger.desc." + research.key)) {
+            MC.thePlayer.addChatMessage(new ChatComponentTranslation("research.trigger.desc." + research.key));
+            MC.thePlayer.closeScreen();
+            return true;
+        }
+        if (!Util.isResearchComplete("@" + research.key)
+                && StatCollector.canTranslate("research.clue.desc." + research.key)) {
+            MC.thePlayer.addChatMessage(new ChatComponentTranslation("research.clue.desc." + research.key));
+            MC.thePlayer.closeScreen();
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean findUnscannedClues(ResearchItem research) {
+        List<IChatComponent> requiredClues = new ArrayList<>();
+        // Item scan
+        ItemStack[] itemTriggers = research.getItemTriggers();
+        if (itemTriggers != null && itemTriggers.length != 0) {
+            requiredClues.add(
+                    new ChatComponentTranslation(
+                            "aspectrecipeindex.chat.itemClue",
+                            Arrays.stream(itemTriggers).map(ItemStack::getDisplayName)
+                                    .collect(Collectors.joining(", "))));
+        }
+        // Entity scan
+        String[] entityTriggers = research.getEntityTriggers();
+        if (entityTriggers != null && entityTriggers.length != 0) {
+            requiredClues.add(
+                    new ChatComponentTranslation(
+                            "aspectrecipeindex.chat.mobClue",
+                            Arrays.stream(entityTriggers)
+                                    .map((String s) -> StatCollector.translateToLocal("entity." + s + ".name"))
+                                    .collect(Collectors.joining(", "))));
+        }
+        // Aspect scan
+        Aspect[] aspectTriggers = research.getAspectTriggers();
+        if (aspectTriggers != null && aspectTriggers.length != 0) {
+            requiredClues.add(
+                    new ChatComponentTranslation(
+                            "aspectrecipeindex.chat.aspectClue",
+                            Arrays.stream(aspectTriggers).map(Aspect::getName).collect(Collectors.joining(", "))));
+        }
+        if (!requiredClues.isEmpty()) {
+            MC.thePlayer.addChatMessage(
+                    new ChatComponentTranslation("aspectrecipeindex.chat.needClue", research.getName()));
+            for (IChatComponent clue : requiredClues) {
+                MC.thePlayer.addChatMessage(clue);
+            }
+
+            MC.thePlayer.closeScreen();
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasKillScan(ResearchItem research) {
+        Set<String> killList = Util.getKeysByValue(ModResearchItems.cluesOnKill, research.key);
+        List<String> unkilled = killList.stream()
+                .filter((String kill) -> !ThaumcraftExtension.isResearchDiscovered(MC.thePlayer, kill)).toList();
+        if (unkilled.isEmpty()) return false;
+        MC.thePlayer.addChatMessage(
+                new ChatComponentTranslation(
+                        "aspectrecipeindex.chat.killScanMob",
+                        research.getName(),
+                        unkilled.stream().map((String s) -> StatCollector.translateToLocal("entity." + s + ".name"))
+                                .collect(Collectors.joining(", "))));
+        MC.thePlayer.closeScreen();
+        return true;
+    }
+
     private static void getResearchPrerequisites(List<String> list, ResearchItem researchItem) {
         if (researchItem == null) return;
+        boolean hasBook = Util.playerHasBook(false);
+        if (Util.isResearchComplete(researchItem.key)) {
+            if (hasBook)
+                list.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("aspectrecipeindex.research.known"));
+            else list.add(
+                    EnumChatFormatting.RED + StatCollector.translateToLocal("aspectrecipeindex.research.known.book"));
+        } else {
+            if (hasBook) list.add(
+                    EnumChatFormatting.GREEN + StatCollector.translateToLocal("aspectrecipeindex.research.unknown"));
+            else list.add(
+                    EnumChatFormatting.RED + StatCollector.translateToLocal("aspectrecipeindex.research.unknown.book"));
+        }
         // Parent research
         getResearchListByName(list, researchItem.parents, Util.getUsername(), "parents");
         // Parent hidden research
