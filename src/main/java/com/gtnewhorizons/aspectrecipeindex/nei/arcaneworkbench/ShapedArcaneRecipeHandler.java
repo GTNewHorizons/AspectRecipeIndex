@@ -19,7 +19,6 @@ import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.NEIServerUtils;
 import codechicken.nei.PositionedStack;
 import thaumcraft.api.ThaumcraftApi;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.ShapedArcaneRecipe;
@@ -172,10 +171,7 @@ public class ShapedArcaneRecipeHandler extends TemplateThaumHandler {
 
         protected void addResearch(String name) {
             if (name.isEmpty()) return;
-            prereqs.add(
-                    new ResearchInfo(
-                            ResearchCategories.getResearch(name),
-                            ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), name)));
+            prereqs.add(new ResearchInfo(ResearchCategories.getResearch(name), Util.isResearchComplete(name)));
         }
     }
 }

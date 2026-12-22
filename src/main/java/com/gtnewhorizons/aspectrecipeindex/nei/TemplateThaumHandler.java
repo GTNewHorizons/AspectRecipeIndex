@@ -24,7 +24,6 @@ import codechicken.nei.PositionedStack;
 import codechicken.nei.guihook.GuiContainerManager;
 import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.TemplateRecipeHandler;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchItem;
@@ -129,6 +128,20 @@ public abstract class TemplateThaumHandler extends TemplateRecipeHandler {
         return "nei:textures/gui/recipebg.png";
     }
 
+    @Override
+    public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe) {
+        if (button == 0) {
+            CachedThaumRecipe r = (CachedThaumRecipe) arecipes.get(recipe);
+            Point mousePos = GuiDraw.getMousePosition();
+            for (ResearchInfo research : r.prereqs) {
+                if (research.getRect(gui, recipe).contains(mousePos) && Util.playerHasBook(true)) {
+                    return research.onClick();
+                }
+            }
+        }
+        return super.mouseClicked(gui, button, recipe);
+    }
+
     protected static void drawSeeAllRecipesLabel(int y) {
         GuiDraw.drawStringR(
                 EnumChatFormatting.BOLD + StatCollector.translateToLocal("aspectrecipeindex.gui.nei.seeAll"),
@@ -152,10 +165,7 @@ public abstract class TemplateThaumHandler extends TemplateRecipeHandler {
 
         protected void tryAddResearch(ResearchItem researchItem) {
             if (researchItem != null && researchItem.key != null) {
-                prereqs.add(
-                        new ResearchInfo(
-                                researchItem,
-                                ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), researchItem.key)));
+                prereqs.add(new ResearchInfo(researchItem, Util.isResearchComplete(researchItem.key)));
             }
         }
 
