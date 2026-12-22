@@ -19,7 +19,6 @@ import com.gtnewhorizons.tcwands.api.wrappers.CapWrapper;
 import com.gtnewhorizons.tcwands.api.wrappers.SceptreWrapper;
 
 import cpw.mods.fml.common.Loader;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.ShapedArcaneRecipe;
@@ -286,10 +285,9 @@ public class WandRecipeHandler extends ShapedArcaneRecipeHandler {
 
     public static boolean shouldShowWandRecipe(ItemStack item) {
         if (item == null || !(item.getItem() instanceof ItemWandCasting wand)) return false;
-        return ARIConfig.showLockedRecipes || (ThaumcraftApiHelper
-                .isResearchComplete(Util.getUsername(), wand.getRod(item).getResearch())
-                && ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), wand.getCap(item).getResearch())
-                && (ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), "SCEPTRE") || !wand.isSceptre(item)));
+        return ARIConfig.showLockedRecipes || (Util.isResearchComplete(wand.getRod(item).getResearch())
+                && Util.isResearchComplete(wand.getCap(item).getResearch())
+                && (Util.isResearchComplete("SCEPTRE") || !wand.isSceptre(item)));
     }
 
     protected class ArcaneWandCachedRecipe extends ArcaneShapedCachedRecipe {
