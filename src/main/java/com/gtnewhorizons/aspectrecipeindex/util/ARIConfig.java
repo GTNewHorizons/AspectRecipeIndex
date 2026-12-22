@@ -25,11 +25,15 @@ public class ARIConfig {
     @Config.DefaultBoolean(false)
     public static boolean showUndiscoveredAspectRecipes;
 
-    @Config.Comment("Show unscanned items containing aspect")
+    @Config.Comment("Show unscanned items containing aspects in NEI")
     @Config.DefaultBoolean(false)
     public static boolean showUnscannedItems;
 
     @Config.Comment("Color names of primal aspect items")
     @Config.DefaultBoolean(true)
     public static boolean colorPrimalAspectNames;
+
+    @Config.Comment("Require a Thaumonomicon (or Akashic Tome w/ Thaumonomicon) in the player's hotbar to open research from NEI")
+    @Config.DefaultBoolean(true)
+    public static boolean requireBookToSeeResearch;
 }

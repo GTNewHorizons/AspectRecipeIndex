@@ -35,7 +35,6 @@ import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiRecipe;
 import thaumcraft.api.IRunicArmor;
 import thaumcraft.api.ThaumcraftApi;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.InfusionRecipe;
@@ -443,10 +442,7 @@ public class InfusionRecipeHandler extends TemplateThaumHandler {
             setIngredients(items, charge);
             setResult(items.getFirst().copy()); // Output stacks don't show permutations so only use the first one
             addAspectsToIngredients();
-            prereqs.add(
-                    new ResearchInfo(
-                            ResearchCategories.getResearch(RESEARCH),
-                            ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), RESEARCH)));
+            prereqs.add(new ResearchInfo(ResearchCategories.getResearch(RESEARCH), Util.isResearchComplete(RESEARCH)));
             addIfValid();
         }
 
