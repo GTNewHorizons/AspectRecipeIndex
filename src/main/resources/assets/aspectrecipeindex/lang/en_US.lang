@@ -54,6 +54,7 @@ aspectrecipeindex.chat.aspectClue=  Object with Aspect: %s
 aspectrecipeindex.chat.killScanMob=Scan and kill one of the following creatures to get a clue for %s: %s
 
 # Thaumcraft
+research.trigger.desc.UNKNOWN=Found some unknown edge case for how to unlock research %s in category %s. Please report to Aspect Recipe Index and include which mod the research is from.
 research.trigger.desc.ELDRITCHMINOR=Have a minor revelation about the eldritch forces of the universe caused by having at least 26 non-temporary warp.
 research.trigger.desc.ELDRITCHMAJOR=Pierce the veil of your mind by having at least 51 non-temporary warp.
 research.trigger.desc.CRIMSON=Study the forbidden rites of the Crimson Cult.

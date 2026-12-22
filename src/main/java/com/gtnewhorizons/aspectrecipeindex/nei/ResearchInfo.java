@@ -158,6 +158,7 @@ public class ResearchInfo {
         if (handleSpecialTriggerResearch(research)) return true;
         if (!Util.isResearchComplete("@" + research.key) && findUnscannedClues(research)) return true;
         if (AUTOMAGY && "AUTOMAGY".equals(research.category) && hasKillScan(research)) return true;
+        if (weirdUnknownEdgeCase(research)) return true;
         // Focus this research if unresearched and prereqs are met
         GuiResearchBrowserAccessor.setSelectedCategory(research.category);
         double x = research.displayColumn * 24 - RESEARCH_OFFSET_X;
@@ -180,6 +181,24 @@ public class ResearchInfo {
             return true;
         }
         return false;
+    }
+
+    private boolean weirdUnknownEdgeCase(ResearchItem research) {
+        if (research.isHidden() && !hasTrigger(research)) {
+            MC.thePlayer.addChatMessage(
+                    new ChatComponentTranslation("research.trigger.desc.UNKNOWN", research.key, research.category));
+            MC.thePlayer.closeScreen();
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasTrigger(ResearchItem research) {
+        return (research.getAspectTriggers() != null && research.getAspectTriggers().length > 0)
+                || (research.getItemTriggers() != null && research.getItemTriggers().length > 0)
+                || (research.getEntityTriggers() != null && research.getEntityTriggers().length > 0)
+                || (AUTOMAGY && "AUTOMAGY".equals(research.category)
+                        && !Util.getKeysByValue(ModResearchItems.cluesOnKill, research.key).isEmpty());
     }
 
     private static boolean findUnscannedClues(ResearchItem research) {
