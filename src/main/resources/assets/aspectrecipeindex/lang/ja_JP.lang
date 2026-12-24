@@ -1,0 +1,75 @@
+aspectrecipeindex.items_containing_aspect.title=相を含むアイテム
+aspectrecipeindex.items_containing_aspect.still_load=読み込み中... (%s/%s)
+aspectrecipeindex.items_containing_aspect.aspect_list=相
+aspectrecipeindex.aspect_combination.title=相の組み合わせ
+aspectrecipeindex.alchemy.title=錬金術
+aspectrecipeindex.infusion.title=注入の儀式
+aspectrecipeindex.infusion.aspect_cost_range=消費量の範囲: %d-%d
+aspectrecipeindex.treasure.title=戦利品
+aspectrecipeindex.treasure.drops=抽選回数: %s-%s回
+aspectrecipeindex.treasure.durability=残り耐久値: 16%%～100%%
+aspectrecipeindex.treasure.chance=1回あたりの確率: %s%%
+aspectrecipeindex.treasure.enchant.single=レベル%sでエンチャント済み
+aspectrecipeindex.treasure.enchant.range=レベル%s以上%s以下でエンチャント済み
+aspectrecipeindex.treasure.enchant.chance=%s%%の確率でレベル%s以上%s以下のエンチャント付与
+aspectrecipeindex.shaped_arcane_crafting.title=定形神秘クラフト
+aspectrecipeindex.wand_crafting.title=杖クラフト
+aspectrecipeindex.shapeless_arcane_crafting.title=不定形神秘クラフト
+aspectrecipeindex.focus_upgrade.title=杖星の強化
+aspectrecipeindex.infernal_furnace_bonus.title=地獄のかまどのボーナス
+aspectrecipeindex.native_clusters.title=自然クラスター
+
+aspectrecipeindex.research.missing=このアイテムの作成に必要な研究をまだ完了していません。
+aspectrecipeindex.research.noResearch=このアイテムには関連付けられた研究がなく、作成できません。MOD作者に連絡し、必要な研究を追加するかレシピを削除してもらってください。
+aspectrecipeindex.research.researchName=研究
+aspectrecipeindex.research.researchName_rod=杖身の研究
+aspectrecipeindex.research.researchName_cap=石突の研究
+aspectrecipeindex.research.prerequisites.parents=前提研究
+aspectrecipeindex.research.prerequisites.parentsHidden=隠された前提研究
+aspectrecipeindex.research.prerequisites.item=対象をスキャン
+aspectrecipeindex.research.prerequisites.entity=生物をスキャン
+aspectrecipeindex.research.prerequisites.aspect=相をスキャン
+aspectrecipeindex.research.prerequisites.kill=討伐してスキャン
+aspectrecipeindex.research.prerequisites.allresearched=必要な研究をすべて完了しています
+aspectrecipeindex.research.known=クリックでこのアイテムの研究ページを開く
+aspectrecipeindex.research.known.book=ホットバーにソーモノミコンを入れてクリックすると、このアイテムの研究を開けます
+aspectrecipeindex.research.unknown=クリックで最初に必要な研究を表示
+aspectrecipeindex.research.unknown.book=ホットバーにソーモノミコンを入れてクリックすると、最初に必要な研究を表示します
+
+aspectrecipeindex.gui.nei.seeAll=すべて表示
+
+aspectrecipeindex.aspect.undiscovered=%s（未発見）
+
+tc.research_name.CAP_iron=基本の杖作成
+tc.research_name.ROD_wood=基本の杖作成
+
+aspectrecipeindex.infernal_furnace_bonus.odds.1=接続された神秘のふいご1個につき（最大3個）、
+aspectrecipeindex.infernal_furnace_bonus.odds.2=44%の確率でボーナスアイテムが1個追加されます。
+aspectrecipeindex.infernal_furnace_bonus.odds.3=ふいごがない場合、ボーナス発生率は25%です。
+
+aspectrecipeindex.chat.needClue=%sの手がかりを得るには、以下のいずれかをスキャンしてください:
+aspectrecipeindex.chat.itemClue=  対象: %s
+aspectrecipeindex.chat.mobClue=  生物: %s
+aspectrecipeindex.chat.aspectClue=  この相を持つ対象: %s
+aspectrecipeindex.chat.killScanMob=%sの手がかりを得るには、以下のいずれかの生物をスキャンして倒してください: %s
+
+# Thaumcraft
+research.trigger.desc.UNKNOWN=研究 %s（カテゴリ: %s）の解放条件に不明な例外ケースが見つかりました。この研究を追加しているMOD名とあわせて、Aspect Recipe Indexへ報告してください。
+research.trigger.desc.ELDRITCHMINOR=一時的でない歪みを26以上蓄積させ、宇宙のエルドリッチの力に関する小さな啓示を得る。
+research.trigger.desc.ELDRITCHMAJOR=一時的でない歪みを51以上蓄積させ、心の帳を突き破る。
+research.trigger.desc.CRIMSON=紅の教団の禁断の儀典を研究する。
+research.trigger.desc.ENTEROUTER=エルドリッチのオベリスクで開眼（Apertis Oculis）の儀式を行う。
+research.clue.desc.BATHSALTS=一時的でない歪みを11以上蓄積させ、心の痛みを和らげる手がかりを見つける。
+# Not actually used, but it's here for completeness
+research.clue.desc.FOCUSPRIMAL=根源の魔除けをインベントリに入れて持ち歩き、その不思議な性質を調べて手がかりを見つける。
+# Forbidden Magic
+research.trigger.desc.ROD_profane=異端として忌み嫌われる村人と交易し、冒涜の杖（Profane Wand）を入手する。
+# Gadomancy
+research.trigger.desc.GADOMANCY.GROWING=ノード操作器（Node Manipulator）を使用して成長するオーラ節を作り出す。
+research.trigger.desc.GADOMANCY.GROWING_GROWTH=成長するオーラ節に餌を与える。
+research.trigger.desc.GADOMANCY.GROWING_ATTACK=成長するオーラ節が別のオーラ節を破壊するところを目撃する。
+research.trigger.desc.GADOMANCY.GROWING_AGGRESSION=成長するオーラ節が近くの生物を攻撃するところを目撃する。
+# Tainted Magic
+research.trigger.desc.CREATION=創造の破片（Shard of Creation）を作成する。
+# Automagy
+research.trigger.desc.AVARICIOUS=強欲の真珠（Avarice Pearl）を作成し、アイテムを集めるために使用する。
