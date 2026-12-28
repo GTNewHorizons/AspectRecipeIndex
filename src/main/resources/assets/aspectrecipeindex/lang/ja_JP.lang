@@ -70,6 +70,6 @@ research.trigger.desc.GADOMANCY.GROWING_GROWTH=成長するオーラ節に餌を
 research.trigger.desc.GADOMANCY.GROWING_ATTACK=成長するオーラ節が別のオーラ節を破壊するところを目撃する。
 research.trigger.desc.GADOMANCY.GROWING_AGGRESSION=成長するオーラ節が近くの生物を攻撃するところを目撃する。
 # Tainted Magic
-research.trigger.desc.CREATION=創造の破片（Shard of Creation）を作成する。
+research.trigger.desc.CREATION=創成の結晶片（Shard of Creation）を作成する。
 # Automagy
 research.trigger.desc.AVARICIOUS=強欲の真珠（Avarice Pearl）を作成し、アイテムを集めるために使用する。
