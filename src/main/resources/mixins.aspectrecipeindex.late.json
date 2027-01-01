@@ -10,5 +10,8 @@
     "thaumcraft.MappingThreadMixin",
     "thaumcraft.ThaumcraftAPIAccessor",
     "thaumcraft.UtilsAccessor"
+  ],
+  "client": [
+    "thaumcraft.GuiResearchBrowserAccessor"
   ]
 }

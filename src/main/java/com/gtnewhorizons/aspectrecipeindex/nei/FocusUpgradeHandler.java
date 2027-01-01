@@ -27,7 +27,6 @@ import codechicken.nei.PositionedStack;
 import codechicken.nei.drawable.DrawableBuilder;
 import codechicken.nei.drawable.DrawableResource;
 import codechicken.nei.recipe.GuiRecipe;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.research.ResearchCategories;
@@ -229,10 +228,7 @@ public class FocusUpgradeHandler extends TemplateThaumHandler {
         public FocalUpgradeRecipe(ItemStack original, ItemStack upgraded) {
             super(true);
             arecipes.add(this);
-            prereqs.add(
-                    new ResearchInfo(
-                            ResearchCategories.getResearch(RESEARCH),
-                            ThaumcraftApiHelper.isResearchComplete(Util.getUsername(), RESEARCH)));
+            prereqs.add(new ResearchInfo(ResearchCategories.getResearch(RESEARCH), Util.isResearchComplete(RESEARCH)));
 
             ingredients.add(new PositionedStack(original.copy(), 35, 11));
             result = new PositionedStack(upgraded, TemplateThaumHandler.OUTPUT_X, 11);

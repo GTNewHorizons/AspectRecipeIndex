@@ -29,7 +29,8 @@ public class AspectRecipeIndex {
     public static final String DEPENDENCIES = "required-after:Thaumcraft;" + "required-after:gtnhmixins;"
             + "required-after:gtnhlib;"
             + "required-after:TC4Tweaks|API|InfusionRecipeLib;"
-            + "after:Automagy";
+            + "after:Automagy;"
+            + "after:akashictome@[1.3.2,)";
 
     public static final Logger LOGGER = LogManager.getLogger(NAME);
 
