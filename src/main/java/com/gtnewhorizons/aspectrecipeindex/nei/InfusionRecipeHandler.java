@@ -175,6 +175,7 @@ public class InfusionRecipeHandler extends TemplateThaumHandler {
             color = Util.ColorUtils.instabilityOff.getColor();
         }
         GuiDraw.drawString(text, 83 - GuiDraw.fontRenderer.getStringWidth(text) / 2, 120, color, false);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     public static void init() {
@@ -405,7 +406,7 @@ public class InfusionRecipeHandler extends TemplateThaumHandler {
                     Aspect aspect = sortedAspects[count++];
                     int posX = baseX + column * 20 + xOffset;
                     int posY = baseY + row * 20;
-                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect), 1);
+                    ItemStack stack = new ItemStack(ModItems.itemAspect, aspects.getAmount(aspect));
                     ItemAspect.setAspect(stack, aspect);
                     PositionedStack positioned = new PositionedStack(stack, posX, posY, false);
                     this.ingredients.add(positioned);

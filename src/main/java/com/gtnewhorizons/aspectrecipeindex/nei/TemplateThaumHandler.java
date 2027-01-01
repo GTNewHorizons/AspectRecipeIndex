@@ -90,6 +90,7 @@ public abstract class TemplateThaumHandler extends TemplateRecipeHandler {
         }
 
         drawSeeAllRecipesLabel(2);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     @Override
@@ -115,7 +116,7 @@ public abstract class TemplateThaumHandler extends TemplateRecipeHandler {
     public void loadTransferRects() {
         int stringLength = GuiDraw.getStringWidth(
                 EnumChatFormatting.BOLD + StatCollector.translateToLocal("aspectrecipeindex.gui.nei.seeAll"));
-        ((TemplateRecipeHandler) this).transferRects.add(
+        this.transferRects.add(
                 new RecipeTransferRect(
                         new Rectangle(160 - stringLength, 0, stringLength + 2, 10),
                         getOverlayIdentifier()));
