@@ -24,6 +24,7 @@ public class NEIConfig implements IConfigureNEI {
         API.registerRecipeHandler(new AlchemyRecipeHandler());
         API.registerRecipeHandler(new InfusionRecipeHandler());
         API.registerRecipeHandler(new TreasureHandler());
+        API.registerRecipeHandler(new FocusUpgradeHandler());
 
         API.registerUsageHandler(new ItemsContainingAspectHandler());
         API.registerUsageHandler(new AspectCombinationHandler());
@@ -33,6 +34,7 @@ public class NEIConfig implements IConfigureNEI {
         API.registerUsageHandler(new AlchemyRecipeHandler());
         API.registerUsageHandler(new InfusionRecipeHandler());
         API.registerUsageHandler(new TreasureHandler());
+        API.registerUsageHandler(new FocusUpgradeHandler());
 
         ArcaneSlotPositioner positioner = new ArcaneSlotPositioner();
         API.registerGuiOverlay(GuiArcaneWorkbench.class, ShapedArcaneRecipeHandler.OVERLAY, positioner);
