@@ -1,6 +1,7 @@
 package com.gtnewhorizons.aspectrecipeindex.nei;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 import com.gtnewhorizons.aspectrecipeindex.AspectRecipeIndex;
 import com.gtnewhorizons.aspectrecipeindex.nei.arcaneworkbench.ArcaneOverlayHandler;
@@ -11,6 +12,7 @@ import com.gtnewhorizons.aspectrecipeindex.nei.arcaneworkbench.WandRecipeHandler
 
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
+import codechicken.nei.drawable.DrawableBuilder;
 import codechicken.nei.recipe.GuiRecipeTab;
 import codechicken.nei.recipe.HandlerInfo;
 import codechicken.nei.recipe.TemplateRecipeHandler;
@@ -32,6 +34,7 @@ public class NEIConfig implements IConfigureNEI {
         ItemStack alchemicalFurnace = new ItemStack(ConfigBlocks.blockStoneDevice);
         ItemStack researchNotes = new ItemStack(ConfigItems.itemResearchNotes);
         ItemStack lootBag = new ItemStack(ConfigItems.itemLootbag);
+        ItemStack bellows = new ItemStack(ConfigBlocks.blockWoodenDevice);
 
         registerNEIHandler(
                 new ItemsContainingAspectHandler(),
@@ -85,6 +88,18 @@ public class NEIConfig implements IConfigureNEI {
                 defaultBuilder(FocusUpgradeHandler.OVERLAY, focalManipulator, 77).setShowFavoritesButton(false)
                         .setShowOverlayButton(false).build());
         API.addRecipeCatalyst(focalManipulator, FocusUpgradeHandler.OVERLAY);
+
+        registerNEIHandler(
+                new InfernalFurnaceBonusHandler(),
+                defaultBuilder(InfernalFurnaceBonusHandler.OVERLAY, null, 65).setDisplayImage(
+                        new DrawableBuilder(
+                                new ResourceLocation("thaumcraft", "textures/misc/r_infernalfurnace.png"),
+                                0,
+                                0,
+                                16,
+                                16).setTextureSize(16, 16).addPadding(-1, -1, -1, -1).build())
+                        .build());
+        API.addRecipeCatalyst(bellows, InfernalFurnaceBonusHandler.OVERLAY);
 
         ArcaneSlotPositioner positioner = new ArcaneSlotPositioner();
         API.registerGuiOverlay(GuiArcaneWorkbench.class, ShapedArcaneRecipeHandler.OVERLAY, positioner);
